@@ -2,7 +2,7 @@
 
 **Course:** Advanced Mathematics for Business and Technology (VUB)  
 **Author:** Victor Bolocan  
-**Live Website:** https://github.com/victorb1210/sp500-math-analysis/
+**Live Website:** https://victorb1210.github.io/sp500-math-analysis/
 ## Research Question
 How accurately do continuous first-order ODE compounding models and low-order Taylor series approximations capture long-term wealth accumulation and extreme daily volatility in the S&P 500 (2000–2026)?
 
