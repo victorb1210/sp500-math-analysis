@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S&amp;P 500 Compounding &amp; Taylor Approximations | Victor Bolocan</title>
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.65;
+      color: #1f2937;
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+      background-color: #f9fafb;
+    }
+    header {
+      border-bottom: 2px solid #e5e7eb;
+      padding-bottom: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    h1 { font-size: 1.9rem; margin-bottom: 0.4rem; color: #111827; }
+    h2 { font-size: 1.35rem; margin-top: 2.25rem; color: #1e3a8a; border-bottom: 1px solid #e5e7eb; padding-bottom: 0.3rem; }
+    .meta { color: #4b5563; font-size: 0.95rem; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      margin: 1.25rem 0;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.25rem 0;
+      font-size: 0.94rem;
+      background: #ffffff;
+    }
+    th, td {
+      border: 1px solid #d1d5db;
+      padding: 0.65rem 0.85rem;
+      text-align: left;
+    }
+    th { background-color: #f3f4f6; font-weight: 600; }
+    .pdf-box {
+      margin-top: 1.25rem;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .pdf-caption {
+      padding: 0.75rem 1rem;
+      background: #f3f4f6;
+      font-size: 0.9rem;
+      color: #374151;
+      border-top: 1px solid #d1d5db;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>S&amp;P 500 Compounding &amp; Taylor Approximations of Volatility</h1>
+    <div class="meta">
+      <strong>Author:</strong> Victor Bolocan &nbsp;|&nbsp;
+      <strong>Course:</strong> Advanced Mathematics for Business and Technology (VUB) &nbsp;|&nbsp;
+      <strong>Dataset:</strong> S&amp;P 500 Daily Index (2000–2026)
+    </div>
+  </header>
+
+  <div class="card">
+    <strong>Research Question:</strong> How accurately do continuous first-order linear ODE compounding models and low-order Taylor series approximations capture long-term wealth accumulation and extreme daily volatility in the S&amp;P 500 (2000–2026)?
+  </div>
+
+  <h2>1. Discrete Geometric Series vs. Continuous Linear ODE (Chapters 1 &amp; 3)</h2>
+  <p>
+    Investing a fixed monthly contribution $C = \$500$ over $N = 323$ months ($26.89$ years) at a constant effective monthly return $r_m = 0.509\%$ forms a finite geometric series:
+    $$W_{\text{discrete}}(N) = \sum_{k=0}^{N-1} C(1 + r_m)^k = C \frac{(1 + r_m)^N - 1}{r_m}$$
+  </p>
+  <p>
+    Replacing discrete monthly deposits with a continuous cash-flow rate $c = 12C = \$6{,}000/\text{year}$ and continuous annual growth rate $\mu = 6.09\%$ yields a nonhomogeneous first-order linear ordinary differential equation:
+    $$\frac{dW}{dt} - \mu W = c, \qquad W(0) = 0$$
+    Multiplying through by the integrating factor $I(t) = e^{-\mu t}$ gives the analytical trajectory:
+    $$W_{\text{ODE}}(t) = \frac{c}{\mu}\left(e^{\mu t} - 1\right)$$
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Compounding Model</th>
+        <th>Final Portfolio Value</th>
+        <th>Mathematical Basis &amp; Parameters</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Cumulative Principal Invested</td>
+        <td>$161,500.00</td>
+        <td>$\$500/\text{month} \times 323\text{ months}$ ($0\%$ return baseline)</td>
+      </tr>
+      <tr>
+        <td>Discrete Geometric Series</td>
+        <td>$408,290.45</td>
+        <td>Partial geometric sum at effective monthly rate $r_m = 0.509\%$</td>
+      </tr>
+      <tr>
+        <td>Continuous Linear ODE</td>
+        <td>$409,329.09</td>
+        <td>Analytical solution to $W' - \mu W = c$ at $\mu = 6.09\%$</td>
+      </tr>
+      <tr>
+        <td>Historical S&amp;P 500 DCA</td>
+        <td>$679,668.31</td>
+        <td>Actual monthly S&amp;P 500 share accumulation (Jan 2000 – Nov 2026)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="pdf-box">
+    <object data="figures/fig1_compounding_ode_vs_series.pdf" type="application/pdf" width="100%" height="580px">
+      <p style="padding:1rem;">PDF preview unavailable in this browser. <a href="figures/fig1_compounding_ode_vs_series.pdf">Download Figure 1 (PDF)</a>.</p>
+    </object>
+    <div class="pdf-caption">
+      <strong>Figure 1:</strong> Top: Comparison of historical S&amp;P 500 Dollar-Cost Averaging against the continuous linear ODE and discrete geometric series. Bottom: Evolution of the continuous-versus-discrete compounding gap $W_{\text{ODE}}(t) - W_{\text{discrete}}(n)$, reaching $\$1{,}038.64$.
+    </div>
+  </div>
+
+  <h2>2. Taylor Polynomials &amp; Lagrange Remainder Bounds (Chapter 2)</h2>
+  <p>
+    Given a daily simple return $r_t = \frac{P_t - P_{t-1}}{P_{t-1}}$, the exact logarithmic return $f(r) = \ln(1 + r)$ expands around $r = 0$ into first- and second-order Taylor polynomials:
+    $$T_1(r) = r, \qquad T_2(r) = r - \frac{r^2}{2}$$
+    The quadratic term $-\frac{r^2}{2}$ formalizes <strong>volatility drag</strong>: across all trading days from 2000 to 2026, simple returns sum to $2.0946$ while exact log-returns sum to $1.5965$, creating a cumulative drag of $0.4981$. Including $-\frac{r^2}{2}$ yields $\sum T_2(r) = 1.5972$, capturing <strong>$99.87\%$</strong> of total volatility drag.
+  </p>
+  <p>
+    By Taylor's Theorem, the second-order remainder $R_2(r) = \ln(1+r) - T_2(r)$ is strictly bounded by the Lagrange remainder formula:
+    $$|R_2(r)| \le \frac{M(r)\,|r|^3}{3!}, \qquad M(r) = \max_{\xi \in [0, r]} \frac{2}{(1 + \xi)^3}$$
+    Empirical verification confirms $|R_2(r)|$ stays strictly beneath this theoretical bound on <strong>$100\%$</strong> of trading days.
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Extreme Market Event</th>
+        <th>Simple Return $r$</th>
+        <th>Exact $\ln(1+r)$</th>
+        <th>$T_2(r)$ Approx.</th>
+        <th>Empirical $|R_2(r)|$ vs. Lagrange Bound</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Worst Single-Day Drop (2020-03-16)</td>
+        <td>$-11.9841\%$</td>
+        <td>$-12.7652\%$</td>
+        <td>$-12.7021\%$</td>
+        <td>$6.31 \times 10^{-4} \le 8.41 \times 10^{-4}$</td>
+      </tr>
+      <tr>
+        <td>Best Single-Day Gain (2008-10-13)</td>
+        <td>$+11.5800\%$</td>
+        <td>$+10.9572\%$</td>
+        <td>$+10.9096\%$</td>
+        <td>$4.76 \times 10^{-4} \le 5.18 \times 10^{-4}$</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="pdf-box">
+    <object data="figures/fig2_taylor_log_returns.pdf" type="application/pdf" width="100%" height="500px">
+      <p style="padding:1rem;">PDF preview unavailable in this browser. <a href="figures/fig2_taylor_log_returns.pdf">Download Figure 2 (PDF)</a>.</p>
+    </object>
+    <div class="pdf-caption">
+      <strong>Figure 2:</strong> Left: Divergence of $T_1(r)$ from exact $\ln(1+r)$ versus the close fit of $T_2(r)$ during extreme shocks. Right: Empirical remainder $|R_2(r)|$ on a logarithmic scale remaining strictly below the asymmetric Lagrange error bounds for both $r &lt; 0$ and $r \ge 0$.
+    </div>
+  </div>
+
+  <h2>3. Key Conclusions</h2>
+  <ul>
+    <li><strong>Continuous vs. Discrete Compounding:</strong> Replacing monthly discrete compounding with a continuous linear ODE ($W' - \mu W = c$) introduces only a $\$1{,}038.64$ ($0.25\%$) analytical premium over 26.89 years, proving the ODE is a highly accurate smooth approximation of constant-rate discrete contributions.</li>
+    <li><strong>Sequence-of-Returns Effect:</strong> Actual S&amp;P 500 Dollar-Cost Averaging reached $\$679{,}668.31$—outperforming the constant-rate models by over $\$270{,}000$ because fixed monthly contributions accumulated cheap shares during the 2000–2002 dot-com downturn and 2008 financial crisis prior to the post-2020 expansion.</li>
+    <li><strong>Taylor Precision Under Tail Risk:</strong> While linear returns $T_1(r) = r$ overstate cumulative log growth by $0.4981$, adding the quadratic term $T_2(r) = r - r^2/2$ eliminates $99.87\%$ of that error and satisfies the Lagrange remainder inequality on every trading day, including the $-11.98\%$ COVID crash of March 16, 2020.</li>
+  </ul>
+
+</body>
+</html>
